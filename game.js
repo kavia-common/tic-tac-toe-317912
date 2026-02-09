@@ -4,13 +4,111 @@ const resetButton = document.querySelector('main button');
 const namesDialog = document.querySelector('.names-dialog');
 const namesDialogButton = namesDialog.querySelector('button');
 
+const themeToggleButton = document.querySelector('#theme-toggle');
+
 const Player = (name, symbol) => {
     const getSymbol = () => symbol;
     const getName = () => name;
-    return {getSymbol, getName};
-}
+    return { getSymbol, getName };
+};
 
-//Inicialization of Players
+/**
+ * Theme handling
+ * - Default: follow system preference
+ * - Manual override: toggle button sets data-theme on :root and persists to localStorage
+ */
+(function setupTheme() {
+    const STORAGE_KEY = 'ttt.theme'; // 'light' | 'dark' | null
+    const root = document.documentElement;
+
+    const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+
+    const resolveTheme = (manualChoice) => {
+        if (manualChoice === 'light' || manualChoice === 'dark') return manualChoice;
+        return mediaQuery?.matches ? 'dark' : 'light';
+    };
+
+    const applyTheme = (theme, source) => {
+        // If source is system, we remove the manual attribute so CSS uses :root defaults.
+        if (source === 'system') {
+            root.removeAttribute('data-theme');
+        } else {
+            root.setAttribute('data-theme', theme);
+        }
+
+        if (themeToggleButton) {
+            const isDark = theme === 'dark';
+            themeToggleButton.setAttribute('aria-pressed', String(isDark));
+            const label = themeToggleButton.querySelector('#theme-toggle-label');
+            if (label) label.textContent = isDark ? 'Dark' : 'Light';
+            themeToggleButton.title = `Theme: ${isDark ? 'Dark' : 'Light'} (click to toggle)`;
+        }
+    };
+
+    const getStoredChoice = () => {
+        try {
+            return localStorage.getItem(STORAGE_KEY);
+        } catch {
+            return null;
+        }
+    };
+
+    const setStoredChoice = (theme) => {
+        try {
+            localStorage.setItem(STORAGE_KEY, theme);
+        } catch {
+            // Ignore storage failures (private mode, etc.)
+        }
+    };
+
+    const clearStoredChoice = () => {
+        try {
+            localStorage.removeItem(STORAGE_KEY);
+        } catch {
+            // Ignore
+        }
+    };
+
+    // Initial application
+    const stored = getStoredChoice();
+    const initialTheme = resolveTheme(stored);
+    applyTheme(initialTheme, stored ? 'manual' : 'system');
+
+    // React to system changes only when there is no manual choice
+    if (mediaQuery?.addEventListener) {
+        mediaQuery.addEventListener('change', () => {
+            const latestStored = getStoredChoice();
+            if (latestStored) return;
+            applyTheme(resolveTheme(null), 'system');
+        });
+    } else if (mediaQuery?.addListener) {
+        // Safari fallback
+        mediaQuery.addListener(() => {
+            const latestStored = getStoredChoice();
+            if (latestStored) return;
+            applyTheme(resolveTheme(null), 'system');
+        });
+    }
+
+    // Toggle cycles between light/dark as a manual override.
+    if (themeToggleButton) {
+        themeToggleButton.addEventListener('click', () => {
+            const current = resolveTheme(getStoredChoice());
+            const next = current === 'dark' ? 'light' : 'dark';
+            setStoredChoice(next);
+            applyTheme(next, 'manual');
+        });
+
+        // Optional: allow clearing manual choice with Alt/Option+Click to return to system preference.
+        themeToggleButton.addEventListener('click', (e) => {
+            if (!e.altKey) return;
+            clearStoredChoice();
+            applyTheme(resolveTheme(null), 'system');
+        });
+    }
+})();
+
+// Inicialization of Players
 namesDialog.showModal();
 namesDialogButton.addEventListener('click', (event) => {
     const form = namesDialog.querySelector('form');
@@ -22,22 +120,22 @@ namesDialogButton.addEventListener('click', (event) => {
         const player2 = Player(player2Name.value, 'O');
         namesDialog.close();
         gameInitialization(player1, player2);
-    } 
+    }
 });
 
-//Game Initialization after player names being chosen
+// Game Initialization after player names being chosen
 function gameInitialization(player1, player2) {
     const gameBoard = (() => {
         let gameBoardArray = [null, null, null, null, null, null, null, null, null];
-    
+
         const addToArray = (symbol, position) => {
             gameBoardArray[position] = symbol;
-        }
-    
+        };
+
         const clearArray = () => {
             gameBoardArray = [null, null, null, null, null, null, null, null, null];
-        }
-    
+        };
+
         const getGameBoardRows = () => {
             const copyGameArray = [...gameBoardArray];
             const res = [];
@@ -45,11 +143,11 @@ function gameInitialization(player1, player2) {
                 res.push(copyGameArray.splice(0, 3));
             }
             return res;
-        }
-    
+        };
+
         const getGameBoardColumns = () => {
             const copyGameArray = [...gameBoardArray];
-            const res = [[],[],[]];
+            const res = [[], [], []];
             for (let i = 0; i < gameBoardArray.length; i++) {
                 if (i % 3 === 0) {
                     res[0].push(copyGameArray[i]);
@@ -60,19 +158,19 @@ function gameInitialization(player1, player2) {
                 }
             }
             return res;
-        }
-    
+        };
+
         const getGameBoardDiagonals = () => {
             const copyGameArray = [...gameBoardArray];
             const diagonal1 = [copyGameArray[0], copyGameArray[4], copyGameArray[8]];
             const diagonal2 = [copyGameArray[2], copyGameArray[4], copyGameArray[6]];
             return [diagonal1, diagonal2];
-        }
-    
+        };
+
         const areItemsOfArrayEqual = (arr) => {
             const res = {
                 areItemsEqual: null,
-                winnerSymbol: ''
+                winnerSymbol: '',
             };
             for (let i = 0; i < arr.length - 1; i++) {
                 if (arr[i] !== arr[i + 1] || arr[i] === null) {
@@ -83,156 +181,159 @@ function gameInitialization(player1, player2) {
             res.areItemsEqual = true;
             res.winnerSymbol = arr[0];
             return res;
-        } 
-    
+        };
+
         const checkWinner = () => {
             const gameRows = getGameBoardRows();
             const gameColumns = getGameBoardColumns();
             const gameDiagonals = getGameBoardDiagonals();
             const gameCombinations = [...gameRows, ...gameColumns, ...gameDiagonals];
-    
+
             const result = {
                 hasSomeoneWon: false,
                 tie: false,
                 winnerSymbol: '',
             };
-            
-            //Checks if there is a winner
+
+            // Checks if there is a winner
             for (let i = 0; i < gameCombinations.length; i++) {
                 const localRes = areItemsOfArrayEqual(gameCombinations[i]);
                 if (localRes.areItemsEqual) {
                     result.hasSomeoneWon = true;
                     result.winnerSymbol = localRes.winnerSymbol;
                     return result;
-                };
+                }
             }
-    
-            //Checks tie
+
+            // Checks tie
             if (!gameBoardArray.includes(null)) {
                 result.tie = true;
                 return result;
             }
-    
+
             return result;
-        }
-    
-        return {addToArray, clearArray, checkWinner};
-    
+        };
+
+        return { addToArray, clearArray, checkWinner };
     })();
-    
-    
+
     const displayController = (() => {
         const playerTurnTitle = document.querySelector('main p');
         const winnerDialog = document.querySelector('.result-dialog');
         const winnerDialogMessage = winnerDialog.querySelector('h1');
-    
+
         // Close dialog when click outside form
         winnerDialog.addEventListener('click', (event) => {
             if (event.target === winnerDialog) {
                 winnerDialog.close();
             }
         });
-        
+
         const addPlayerSymbol = (target, symbol) => {
             target.textContent = symbol;
-        }
-    
+        };
+
         const changePlayerTurnTitle = (message) => {
             playerTurnTitle.textContent = message;
-        }
-    
+        };
+
         const showResultDialog = (message) => {
             winnerDialogMessage.textContent = message;
             winnerDialog.showModal();
-        }
-    
+        };
+
         const cleanGameboard = () => {
-            gameCells.forEach(cell => {cell.textContent = ''})
-        }
-    
-        return {addPlayerSymbol, changePlayerTurnTitle, showResultDialog, cleanGameboard};
-        
+            gameCells.forEach((cell) => {
+                cell.textContent = '';
+            });
+        };
+
+        return { addPlayerSymbol, changePlayerTurnTitle, showResultDialog, cleanGameboard };
     })();
-    
+
     const game = ((firstPlayer, secondPlayer) => {
         let currentPlayer = firstPlayer;
         let gameEnded = false;
-    
-        //Initialization of PlayerTurnTitle
+
+        // Initialization of PlayerTurnTitle
         displayController.changePlayerTurnTitle(`${currentPlayer.getName()}'s Turn`);
-    
-    
+
         const makePlayerMove = (cell, player) => {
-            if(cell.textContent !== '') return true;
-    
-            displayController.addPlayerSymbol(cell, player.getSymbol() );
+            if (cell.textContent !== '') return true;
+
+            displayController.addPlayerSymbol(cell, player.getSymbol());
             gameBoard.addToArray(player.getSymbol(), cell.dataset.position);
             return false;
-        }
-    
+        };
+
         const parseSymbolToPlayer = (symbol, player1, player2) => {
             switch (symbol) {
                 case player1.getSymbol():
                     return player1;
-        
+
                 case player2.getSymbol():
                     return player2;
-    
+
                 default:
                     throw new Error('Invalid symbol provided');
             }
-        }
-    
+        };
+
         const processGameResult = (player1, player2) => {
-            const res = {gameEnded: false};
-            
+            const res = { gameEnded: false };
+
             const winnerObj = gameBoard.checkWinner();
             if (winnerObj.hasSomeoneWon) {
                 const winnerPlayer = parseSymbolToPlayer(winnerObj.winnerSymbol, player1, player2);
                 const message = `${winnerPlayer.getName()} Wins!`;
                 displayController.showResultDialog(message);
                 res.gameEnded = true;
-            }
-            else if (winnerObj.tie) {
+            } else if (winnerObj.tie) {
                 const message = `It's a Tie`;
                 displayController.showResultDialog(message);
                 res.gameEnded = true;
             }
-    
+
             return res;
-        }
-    
+        };
+
         const changePlayerTurn = () => {
             currentPlayer = currentPlayer === firstPlayer ? secondPlayer : firstPlayer;
             const message = gameEnded ? 'Game End' : `${currentPlayer.getName()}'s Turn`;
             displayController.changePlayerTurnTitle(message);
-        }
-    
-        const doPlayerTurn = function(e) {
-            if(gameEnded) return;
-            
+        };
+
+        const doPlayerTurn = function (e) {
+            if (gameEnded) return;
+
             const isCellTaken = makePlayerMove(e.target, currentPlayer);
-            if(isCellTaken) return;
-    
+            if (isCellTaken) return;
+
             const result = processGameResult(firstPlayer, secondPlayer);
             gameEnded = result.gameEnded;
             changePlayerTurn();
-        }
-    
-        const cleanGame = function() {
+        };
+
+        const cleanGame = function () {
             displayController.cleanGameboard();
             gameBoard.clearArray();
             displayController.changePlayerTurnTitle(`${currentPlayer.getName()}'s Turn`);
             gameEnded = false;
-        }
-    
-        return {doPlayerTurn, cleanGame};
-    
+        };
+
+        return { doPlayerTurn, cleanGame };
     })(player1, player2);
-        
+
     resetButton.addEventListener('click', game.cleanGame);
-    
-    gameCells.forEach(cell => {
+
+    // Support both mouse and keyboard activation on board cells.
+    gameCells.forEach((cell) => {
         cell.addEventListener('click', game.doPlayerTurn);
+        cell.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            // Trigger same logic as click using the cell as target.
+            game.doPlayerTurn({ target: cell });
+        });
     });
 }

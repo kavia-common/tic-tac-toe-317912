@@ -6,59 +6,213 @@
     box-sizing: border-box;
 }
 
+/* -----------------------------
+   Design tokens (theme variables)
+   ----------------------------- */
 :root {
+    /* Layout sizing (existing) */
     --RESULT-DIALOG-WIDTH: min(85vw, 500px);
     --NAMES-DIALOG-WIDTH: min(85vw, 700px);
-    --HEADER-WIDTH: min(90vw, 550px);
+    --HEADER-WIDTH: min(90vw, 720px);
     --GAMEBOARD-SIDE: min(90vw, 470px);
 
+    /* Typography */
+    --font-family: 'Roboto', sans-serif;
     --TITLE-FS: clamp(3rem, 13vw, 4.5rem);
     --TURN-MSG-FS: clamp(1.5rem, 10vw, 2.5rem);
     --PLAYER-SYMBOL-FS: clamp(2rem, 15vw, 5rem);
     --FOOTER-FS: clamp(1rem, 5vw, 1.2rem);
     --RESULT-DIALOG-FS: clamp(1.2rem, 8vw, 2.3rem);
 
-    --LIGHT-COLOR: rgb(216, 200, 173);
-    --EXTRA-LIGHT-COLOR: rgb(230, 223, 210);
+    /* Spacing + radii */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 20px;
+
+    /* Shadows */
+    --shadow-1: 0 10px 24px rgba(0, 0, 0, 0.12);
+
+    /* Focus */
+    --focus-ring: 3px solid var(--color-accent);
+    --focus-offset: 3px;
+
+    /* Transition */
+    --theme-transition: 160ms ease;
+
+    /* -----------------------------
+       Theme color tokens (Light)
+       WCAG: choose high-contrast defaults
+       ----------------------------- */
+    --color-bg: #f6f0e6;         /* page background */
+    --color-surface: #ffffff;    /* cards, panels */
+    --color-surface-2: #efe6d8;  /* header/board surface */
+    --color-text: #1b1b1f;       /* primary text */
+    --color-muted: #4a4a56;      /* secondary text */
+    --color-border: #2b2b33;     /* borders */
+    --color-primary: #0b5fff;    /* primary buttons/links */
+    --color-primary-hover: #0a55e6;
+    --color-accent: #0a7a3f;     /* accent actions (confirm) */
+    --color-accent-hover: #086834;
+
+    --color-backdrop: rgba(0, 0, 0, 0.55);
+
+    /* Used to style native form controls better in both themes */
+    color-scheme: light;
 }
 
+/* Manual theme override (Dark) */
+:root[data-theme="dark"] {
+    --color-bg: #0f1115;
+    --color-surface: #161a22;
+    --color-surface-2: #1d2330;
+    --color-text: #f2f4f8;
+    --color-muted: #b8c0cc;
+    --color-border: #c7ced9;
+    --color-primary: #6aa9ff;
+    --color-primary-hover: #89bbff;
+    --color-accent: #38d178;
+    --color-accent-hover: #58e18f;
+
+    --color-backdrop: rgba(0, 0, 0, 0.7);
+
+    color-scheme: dark;
+}
+
+/* -----------------------------
+   Base layout + a11y helpers
+   ----------------------------- */
 html {
     position: relative;
     min-height: 100vh;
 }
 
 body {
-    font-family: 'Roboto', sans-serif;
-    background-color: rgb(211, 162, 88);
+    font-family: var(--font-family);
+    background-color: var(--color-bg);
+    color: var(--color-text);
     margin-bottom: 100px;
     user-select: none;
+    transition: background-color var(--theme-transition), color var(--theme-transition);
 }
 
-/* HEADER */
+/* Skip link for keyboard users */
+.skip-link {
+    position: absolute;
+    left: -999px;
+    top: var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    z-index: 999;
+}
+.skip-link:focus {
+    left: var(--space-4);
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+}
 
-header {
+:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+}
+
+.muted {
+    color: var(--color-muted);
+}
+
+/* -----------------------------
+   Header
+   ----------------------------- */
+.app-header {
     padding-top: 30px;
-    margin-bottom: 40px;
+    margin-bottom: 30px;
+}
+
+.header-inner {
+    width: var(--HEADER-WIDTH);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    align-items: center;
+    justify-items: center;
 }
 
 header h1 {
-    margin: 0 auto;
+    margin: 0;
     padding: 20px 0;
-    width: var(--HEADER-WIDTH);
+    width: min(100%, var(--HEADER-WIDTH));
     text-align: center;
     font-size: var(--TITLE-FS);
-    background-color: var(--LIGHT-COLOR);
-    color: #333;
-    border-radius: 20px;
+    background-color: var(--color-surface-2);
+    color: var(--color-text);
+    border-radius: var(--radius-lg);
+    border: 2px solid rgba(0, 0, 0, 0);
+    transition: background-color var(--theme-transition), color var(--theme-transition);
 }
 
 header h1:hover {
-    background-color: var(--EXTRA-LIGHT-COLOR);
+    background-color: var(--color-surface);
 }
 
-/* MAIN */
+.header-actions {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: center;
+    text-align: center;
+}
 
-main p {
+.theme-hint {
+    max-width: 55ch;
+    font-size: 0.95rem;
+    color: var(--color-muted);
+}
+
+/* Icon-like button (theme toggle) */
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font: inherit;
+    font-weight: 700;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background-color var(--theme-transition), transform 90ms ease;
+    user-select: none;
+}
+
+.icon-button:hover {
+    background: var(--color-surface-2);
+}
+
+.icon-button:active {
+    transform: translateY(1px);
+}
+
+.theme-toggle__icon {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+}
+
+/* -----------------------------
+   Main
+   ----------------------------- */
+.app-main p {
     margin-bottom: 20px;
     text-align: center;
     font-size: var(--TURN-MSG-FS);
@@ -70,8 +224,11 @@ main .gameboard {
     margin: 0 auto;
     margin-bottom: 30px;
     padding: 20px;
-    border-radius: 20px;
-    background-color: var(--LIGHT-COLOR);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-2);
+    border: 2px solid rgba(0, 0, 0, 0);
+    box-shadow: var(--shadow-1);
+    transition: background-color var(--theme-transition);
 
     display: grid;
     gap: 3px;
@@ -80,51 +237,139 @@ main .gameboard {
 }
 
 .gameboard .gamecell {
-    border: 2px solid black;
+    border: 2px solid var(--color-border);
+    color: var(--color-text);
     font-size: var(--PLAYER-SYMBOL-FS);
     cursor: pointer;
 
     display: flex;
     align-items: center;
     justify-content: center;
+
+    background: rgba(255, 255, 255, 0);
+    transition: background-color var(--theme-transition), color var(--theme-transition), border-color var(--theme-transition);
 }
 
 .gameboard .gamecell:hover {
-    background-color: var(--EXTRA-LIGHT-COLOR);
+    background-color: var(--color-surface);
 }
 
-main button {
-    display: block;
+/* Buttons (token-driven) */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+
     font: inherit;
-    font-size: 1.2rem;
-    font-weight: 500;
-    margin: 0 auto;
-    padding: 20px 70px;
-    border: none;
-    border-radius: 10px;
-    background-color: var(--LIGHT-COLOR);
+    font-size: 1.1rem;
+    font-weight: 700;
+
+    padding: 14px 22px;
+    border-radius: var(--radius-sm);
+    border: 2px solid transparent;
+
     cursor: pointer;
+    user-select: none;
+
+    transition: background-color var(--theme-transition), color var(--theme-transition), border-color var(--theme-transition), transform 90ms ease;
 }
 
-main button:hover {
-    background-color: var(--EXTRA-LIGHT-COLOR);
+.btn:active {
+    transform: translateY(1px);
 }
 
-/* DIALOG */
+.btn-primary {
+    background-color: var(--color-primary);
+    color: #0b1020;
+}
 
+.btn-primary:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.btn-secondary {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-surface-2);
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+.btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.btn-accent {
+    background-color: var(--color-accent);
+    color: #07150d;
+}
+
+.btn-accent:hover {
+    background-color: var(--color-accent-hover);
+}
+
+/* Existing reset button location */
+main > .btn {
+    display: block;
+    margin: 0 auto;
+    padding: 18px 70px;
+}
+
+/* Card demo area */
+.demo {
+    width: min(90vw, 720px);
+    margin: var(--space-6) auto 0 auto;
+}
+
+.card {
+    background: var(--color-surface);
+    border: 2px solid rgba(0, 0, 0, 0);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+    padding: var(--space-5);
+    transition: background-color var(--theme-transition), color var(--theme-transition);
+}
+
+.card-title {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-2);
+}
+
+.demo-actions {
+    margin-top: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+/* -----------------------------
+   Dialogs
+   ----------------------------- */
 dialog {
     position: fixed;
-    border: none;
-    border-radius: 20px;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-lg);
     user-select: none;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-1);
+    transition: background-color var(--theme-transition), color var(--theme-transition), border-color var(--theme-transition);
 }
 
 dialog::backdrop {
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--color-backdrop);
 }
 
 /* --- RESULT DIALOG */
-
 .result-dialog {
     top: 300px;
     left: calc(50% - (var(--RESULT-DIALOG-WIDTH) / 2));
@@ -139,7 +384,6 @@ dialog::backdrop {
 }
 
 /* --- NAMES DIALOG */
-
 .names-dialog {
     top: 200px;
     left: calc(50% - (var(--NAMES-DIALOG-WIDTH) / 2));
@@ -158,9 +402,8 @@ dialog::backdrop {
 
 .names-dialog p.title {
     grid-column: 1 / -1;
-
-   font-size: 2.5rem;
-   font-weight: 700;
+    font-size: 2.5rem;
+    font-weight: 700;
 }
 
 .names-dialog p.player-name {
@@ -169,36 +412,28 @@ dialog::backdrop {
     gap: 10px;
 
     font-size: 1.3rem;
-    font-weight: 500;
-    color: #333;
+    font-weight: 700;
+    color: var(--color-text);
 }
 
 .names-dialog input {
     width: 230px;
-    padding: 5px;
-    border: 2px solid #333;
-    border-radius: 5px;
+    padding: 8px 10px;
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
     font-size: 1rem;
+
+    background: var(--color-surface);
+    color: var(--color-text);
 }
 
 .names-dialog button {
     grid-column: 1 / -1;
-
     margin-top: 25px;
-    padding: 25px 70px;
-    background-color: rgb(116, 233, 116);
-    border: 0.5px solid black;
-    border-radius: 10px;
-    font: inherit;
-    font-size: 1.4rem;
-    font-weight: 500;
-    cursor: pointer;
+    padding: 18px 70px;
 }
 
-.names-dialog button:hover {
-    background-color: rgb(146, 255, 146);
-}
-
+/* Responsive */
 @media screen and (max-width: 600px) {
     .names-dialog {
         top: 100px;
@@ -209,21 +444,29 @@ dialog::backdrop {
     }
     .names-dialog p.title {
         font-size: clamp(1.5rem, 8vw, 2.2rem);
+        text-align: center;
+        padding-inline: var(--space-4);
     }
     .names-dialog button {
         padding-inline: 60px;
         font-size: 1.2rem;
     }
+
+    main > .btn {
+        padding-inline: 48px;
+    }
 }
 
-/* FOOTER */
-
+/* -----------------------------
+   Footer
+   ----------------------------- */
 footer {
     position: absolute;
     bottom: 15px;
     width: 100%;
     text-align: center;
-    color: black;
+    color: var(--color-text);
     font-size: var(--FOOTER-FS);
     user-select: text;
+    transition: color var(--theme-transition);
 }

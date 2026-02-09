@@ -8,38 +8,76 @@
     <script src="game.js" defer></script>
 </head>
 <body>
-    <header>
-        <h1>Tic Tac Toe</h1>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="app-header">
+        <div class="header-inner">
+            <h1>Tic Tac Toe</h1>
+
+            <div class="header-actions" aria-label="Theme controls">
+                <button
+                    type="button"
+                    class="icon-button theme-toggle"
+                    id="theme-toggle"
+                    aria-label="Toggle theme"
+                    aria-pressed="false"
+                >
+                    <span class="theme-toggle__icon" aria-hidden="true"></span>
+                    <span class="theme-toggle__label" id="theme-toggle-label">Theme</span>
+                </button>
+
+                <p class="theme-hint" id="theme-hint">
+                    Uses system theme by default; your choice is saved.
+                </p>
+            </div>
+        </div>
     </header>
 
-    <main>
+    <main id="main" class="app-main">
         <p>Turn</p>
-        <div class="gameboard">
-            <div class="gamecell" data-position="0"></div>
-            <div class="gamecell" data-position="1"></div>
-            <div class="gamecell" data-position="2"></div>
-            <div class="gamecell" data-position="3"></div>
-            <div class="gamecell" data-position="4"></div>
-            <div class="gamecell" data-position="5"></div>
-            <div class="gamecell" data-position="6"></div>
-            <div class="gamecell" data-position="7"></div>
-            <div class="gamecell" data-position="8"></div>
+
+        <div class="gameboard" role="grid" aria-label="Tic-tac-toe board">
+            <div class="gamecell" role="gridcell" tabindex="0" data-position="0"></div>
+            <div class="gamecell" role="gridcell" tabindex="0" data-position="1"></div>
+            <div class="gamecell" role="gridcell" tabindex="0" data-position="2"></div>
+            <div class="gamecell" role="gridcell" tabindex="0" data-position="3"></div>
+            <div class="gamecell" role="gridcell" tabindex="0" data-position="4"></div>
+            <div class="gamecell" role="gridcell" tabindex="0" data-position="5"></div>
+            <div class="gamecell" role="gridcell" tabindex="0" data-position="6"></div>
+            <div class="gamecell" role="gridcell" tabindex="0" data-position="7"></div>
+            <div class="gamecell" role="gridcell" tabindex="0" data-position="8"></div>
         </div>
-        <button type="button">Reset</button>
+
+        <button type="button" class="btn btn-primary">Reset</button>
+
+        <section class="demo" aria-label="Theme component demo">
+            <div class="card">
+                <h2 class="card-title">Theme-ready components</h2>
+                <p class="muted">
+                    These sample components demonstrate shared tokens across light and dark modes.
+                </p>
+
+                <div class="demo-actions" role="group" aria-label="Button variants">
+                    <button type="button" class="btn btn-primary">Primary</button>
+                    <button type="button" class="btn btn-secondary">Secondary</button>
+                    <button type="button" class="btn btn-ghost">Ghost</button>
+                </div>
+            </div>
+        </section>
     </main>
 
     <dialog class="names-dialog">
         <form>
             <p class="title">Let's start the game!</p>
-            <p  class="player-name">
+            <p class="player-name">
                 <label for="name1">Player 1's Name:</label>
                 <input type="text" name="name1" id="name1" maxlength="15" required>
             </p>
-            <p  class="player-name">
+            <p class="player-name">
                 <label for="name2">Player 2's Name:</label>
                 <input type="text" name="name2" id="name2" maxlength="15" required>
             </p>
-            <button>Confirm</button>
+            <button class="btn btn-accent">Confirm</button>
         </form>
     </dialog>
 
